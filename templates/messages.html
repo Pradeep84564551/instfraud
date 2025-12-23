@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load form_extras %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-semibold d-flex align-items-center justify-content-between">
+        <span>Chats</span>
+      </div>
+      <div class="p-3 border-bottom">
+        <form class="d-flex" method="get" action="/messages/">
+          <input class="form-control me-2" name="u" placeholder="Start chat with @username" required>
+          <button class="btn btn-primary">Go</button>
+        </form>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for m in threads %}
+          {% with partner=m|chat_partner:user %}
+            {% if partner %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a class="text-decoration-none" href="/messages/?u={{ partner.username }}">@{{ partner.username }}</a>
+                <small class="text-muted">{{ m.created_at|timesince }} ago</small>
+              </li>
+            {% endif %}
+          {% endwith %}
+        {% empty %}
+          <li class="list-group-item">No messages yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-12 col-md-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">{% if chat_with %}@{{ chat_with.username }}{% else %}Select a conversation{% endif %}</span>
+      </div>
+      <div class="card-body" style="height: 50vh; overflow-y: auto; background: #fff;">
+        {% for msg in chat_messages %}
+          <div class="d-flex mb-2 {{ msg|align_class:user }}">
+            <div class="px-3 py-2 rounded-3 {{ msg|bubble_class:user }}" style="max-width:70%">
+              <div class="small mb-1">@{{ msg.sender.username }}</div>
+              <div>{{ msg.body }}</div>
+              <div class="text-muted small mt-1">{{ msg.created_at }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted">No messages here yet.</p>
+        {% endfor %}
+      </div>
+      <div class="card-footer bg-white">
+        <form class="d-flex" method="post" action="{% url 'send_message' %}">
+          {% csrf_token %}
+          <input type="hidden" name="to" value="{% if chat_with %}{{ chat_with.username }}{% endif %}">
+          <input required class="form-control me-2" name="body" placeholder="Type a message...">
+          <button class="btn btn-primary" {% if not chat_with %}disabled{% endif %}>Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

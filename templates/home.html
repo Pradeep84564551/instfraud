@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home - Instafraud{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8">
+      {% if user.is_staff %}
+        <div class="mb-3">
+          <form method="post" action="{% url 'fraud_analyze_all_posts' %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-warning btn-sm">Analyze All Posts for Fraud</button>
+          </form>
+        </div>
+      {% endif %}
+      {% for post in page_obj %}
+        <div class="card mb-4 shadow-sm border-0">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <a class="text-decoration-none" href="{% url 'profile' post.author.username %}">@{{ post.author.username }}</a>
+            <span class="badge bg-{% if post.fraud_label == 'high' %}danger{% elif post.fraud_label == 'medium' %}warning text-dark{% else %}success{% endif %}">
+              {{ post.fraud_label|title }} ({{ post.fraud_score|floatformat:2 }})
+            </span>
+          </div>
+          <img src="{{ post.image.url }}" class="card-img-top" alt="post image">
+          <div class="card-body">
+            <p class="card-text">{{ post.caption }}</p>
+            <form method="post" action="{% url 'fraud_analyze_post' post.id %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm">Analyze Fraud</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p>No posts yet.</p>
+      {% endfor %}
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+{% endblock %}
+

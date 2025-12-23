@@ -1,0 +1,15 @@
+{
+  "name": "instafraud",
+  "version": "1.0.0",
+  "description": "A Django-based social media platform with integrated fraud advertisement detection system.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

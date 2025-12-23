@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h3 class="mb-0">@{{ profile_user.username }}</h3>
+      <div class="text-muted">{{ profile_user.email }}</div>
+      <div class="small mt-1">Followers: {{ followers_count }} • Following: {{ following_count }}</div>
+      {% if account_analysis.score > 0 %}
+        <div class="mt-2">
+          <span class="badge bg-{% if account_analysis.label == 'high' %}danger{% elif account_analysis.label == 'medium' %}warning text-dark{% else %}success{% endif %}">
+            Account: {{ account_analysis.label|title }} ({{ account_analysis.score|floatformat:2 }})
+          </span>
+          {% if account_analysis.reasons %}
+            <div class="small text-muted mt-1">
+              {% for reason in account_analysis.reasons %}
+                <div>• {{ reason }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+    {% if not is_self %}
+      <form method="post" action="{% url 'follow_toggle' profile_user.username %}">
+        {% csrf_token %}
+        {% if is_following %}
+          <button class="btn btn-outline-secondary">Unfollow</button>
+        {% else %}
+          <button class="btn btn-primary">Follow</button>
+        {% endif %}
+      </form>
+      <a class="btn btn-outline-primary ms-2" href="/messages/?u={{ profile_user.username }}">Message</a>
+    {% endif %}
+  </div>
+  <div class="row g-3">
+    {% for post in posts %}
+      <div class="col-6 col-md-4">
+        <div class="card">
+          <img src="{{ post.image.url }}" class="card-img-top" alt="">
+          <div class="card-body">
+            <span class="badge bg-{% if post.fraud_label == 'high' %}danger{% elif post.fraud_label == 'medium' %}warning text-dark{% else %}success{% endif %}">
+              {{ post.fraud_label|title }}
+            </span>
+            <p class="small mt-2 mb-0">{{ post.caption|truncatechars:80 }}</p>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No posts yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
+
